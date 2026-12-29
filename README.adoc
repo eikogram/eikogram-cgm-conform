@@ -1,0 +1,45 @@
+= Eikogram::CgmConform
+
+The standalone conformance lens for CGM (ISO/IEC 8632): it checks a metafile
+against the WebCGM 2.1 profile and renders the findings as
+https://github.com/claricle/lens_core[lens_core] diagnostics v1.
+
+The lens is a read-only view over the typed CGM model of the
+https://github.com/eikogram/eikogram-cgm-ruby[eikogram-cgm] gem: it accepts a
+parsed +Eikogram::Cgm::Document+ or metafile octets (binary or clear text),
+reads the elements through that format model and never modifies the document.
+
+== Installation
+
+[source,sh]
+----
+gem install eikogram-cgm-conform
+----
+
+== Usage
+
+[source,ruby]
+----
+require "eikogram/cgm_conform"
+
+report = Eikogram::CgmConform.validate(File.binread("drawing.cgm"))
+
+report.valid                        # => true
+report.diagnostics.first.kind       # => "prohibited_element"
+Eikogram::CgmConform::LensReport    # the LensCore diagnostics-v1 adapter
+----
+
+== Profile
+
+The lens defines one profile, +webcgm-2.1+. Each diagnostic carries a
+requirement ID +webcgm.<code>+, where +<code>+ is the WebCGM diagnostic code
+(for example +webcgm.missing_profile_id+), a binary location with the byte
+offset of the offending element, and the W3C WebCGM 2.1 citation.
+
+== Development
+
+[source,sh]
+----
+bundle install
+bundle exec rake     # rspec + rubocop
+----
